@@ -4,15 +4,23 @@
              x:Class="Oblivionis.App.MainPage">
 
     <ScrollView>
-        <VerticalStackLayout>
+        <VerticalStackLayout Padding="30" Spacing="12">
             <Label Text="A client with emphysema has ABGs: pH 7.25, PaCO2 55, HCO3 26. Interpretation?"
-       FontSize="20"
-       LineBreakMode="WordWrap" />
+                   FontSize="20"
+                   LineBreakMode="WordWrap" />
 
-            <Button Text="A. Respiratory acidosis, uncompensated, with hypoxemia" />
-            <Button Text="B. Metabolic acidosis, partially compensated" />
-            <Button Text="C. Respiratory alkalosis, uncompensated" />
-            <Button Text="D. Respiratory acidosis, fully compensated" />
+            <Button x:Name="OptionA"
+                    Text="A. Respiratory acidosis, uncompensated, with hypoxemia"
+                    Clicked="OnOptionClicked" />
+            <Button x:Name="OptionB"
+                    Text="B. Metabolic acidosis, partially compensated"
+                    Clicked="OnOptionClicked" />
+            <Button x:Name="OptionC"
+                    Text="C. Respiratory alkalosis, uncompensated"
+                    Clicked="OnOptionClicked" />
+            <Button x:Name="OptionD"
+                    Text="D. Respiratory acidosis, fully compensated"
+                    Clicked="OnOptionClicked" />
         </VerticalStackLayout>
     </ScrollView>
 
