@@ -21,6 +21,11 @@
             <Button x:Name="OptionD"
                     Text="D. Respiratory acidosis, fully compensated"
                     Clicked="OnOptionClicked" />
+            <Label x:Name="Explanation"
+                    Text="Correct answer: A. pH 7.25 &lt; 7.35 → acidosis. PaCO2 55 &gt; 45 → respiratory cause. HCO3 26 is within the normal range (22–26) → no metabolic compensation yet, so it is uncompensated."
+                    FontSize="16"
+                    LineBreakMode="WordWrap"
+                    IsVisible="False" />
         </VerticalStackLayout>
     </ScrollView>
 
