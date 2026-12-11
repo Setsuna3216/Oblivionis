@@ -5,27 +5,19 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="30" Spacing="12">
-            <Label Text="A client with emphysema has ABGs: pH 7.25, PaCO2 55, HCO3 26. Interpretation?"
+            <Label x:Name="QuestionLabel"
                    FontSize="20"
                    LineBreakMode="WordWrap" />
 
-            <Button x:Name="OptionA"
-                    Text="A. Respiratory acidosis, uncompensated, with hypoxemia"
-                    Clicked="OnOptionClicked" />
-            <Button x:Name="OptionB"
-                    Text="B. Metabolic acidosis, partially compensated"
-                    Clicked="OnOptionClicked" />
-            <Button x:Name="OptionC"
-                    Text="C. Respiratory alkalosis, uncompensated"
-                    Clicked="OnOptionClicked" />
-            <Button x:Name="OptionD"
-                    Text="D. Respiratory acidosis, fully compensated"
-                    Clicked="OnOptionClicked" />
+            <Button x:Name="OptionA" Clicked="OnOptionClicked" />
+            <Button x:Name="OptionB" Clicked="OnOptionClicked" />
+            <Button x:Name="OptionC" Clicked="OnOptionClicked" />
+            <Button x:Name="OptionD" Clicked="OnOptionClicked" />
+
             <Label x:Name="Explanation"
-                    Text="Correct answer: A. pH 7.25 &lt; 7.35 → acidosis. PaCO2 55 &gt; 45 → respiratory cause. HCO3 26 is within the normal range (22–26) → no metabolic compensation yet, so it is uncompensated."
-                    FontSize="16"
-                    LineBreakMode="WordWrap"
-                    IsVisible="False" />
+                   FontSize="16"
+                   LineBreakMode="WordWrap"
+                   IsVisible="False" />
         </VerticalStackLayout>
     </ScrollView>
 
