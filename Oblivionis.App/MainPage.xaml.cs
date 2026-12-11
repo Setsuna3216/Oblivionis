@@ -27,12 +27,14 @@ public partial class MainPage : ContentPage
         InitializeComponent();
 
         QuestionLabel.Text = question.Text;
-        OptionA.Text = "A. " + question.Options[0];
-        OptionB.Text = "B. " + question.Options[1];
-        OptionC.Text = "C. " + question.Options[2];
-        OptionD.Text = "D. " + question.Options[3];
+        buttons = new() { OptionA, OptionB, OptionC, OptionD };
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            char letter = (char)('A' + i);
+            buttons[i].Text = $"{letter}. {question.Options[i]}";
+        }
         Explanation.Text = question.Explanation;
-        buttons = new () { OptionA, OptionB, OptionC, OptionD };
+        
 
     }
 
