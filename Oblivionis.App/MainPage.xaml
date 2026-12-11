@@ -9,10 +9,7 @@
                    FontSize="20"
                    LineBreakMode="WordWrap" />
 
-            <Button x:Name="OptionA" Clicked="OnOptionClicked" />
-            <Button x:Name="OptionB" Clicked="OnOptionClicked" />
-            <Button x:Name="OptionC" Clicked="OnOptionClicked" />
-            <Button x:Name="OptionD" Clicked="OnOptionClicked" />
+            <VerticalStackLayout x:Name="OptionsLayout" Spacing="12" />
 
             <Label x:Name="Explanation"
                    FontSize="16"
