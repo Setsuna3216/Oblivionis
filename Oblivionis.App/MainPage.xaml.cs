@@ -5,6 +5,8 @@ namespace Oblivionis.App;
 public partial class MainPage : ContentPage
 {
     private bool answered = false;
+    private List<Button> buttons = new();
+
 
     private Question question = new()
     {
@@ -30,6 +32,8 @@ public partial class MainPage : ContentPage
         OptionC.Text = "C. " + question.Options[2];
         OptionD.Text = "D. " + question.Options[3];
         Explanation.Text = question.Explanation;
+        buttons = new () { OptionA, OptionB, OptionC, OptionD };
+
     }
 
     private void OnOptionClicked(object? sender, EventArgs e)
@@ -38,11 +42,12 @@ public partial class MainPage : ContentPage
         answered = true;
 
         var clicked = (Button)sender!;
+        var correct = buttons[question.CorrectIndex];
 
-        OptionA.BackgroundColor = Colors.Green;
-        OptionA.TextColor = Colors.White;
+        correct.BackgroundColor = Colors.Green;
+        correct.TextColor = Colors.White;
 
-        if (clicked != OptionA)
+        if (clicked != correct)
         {
             clicked.BackgroundColor = Colors.Red;
             clicked.TextColor = Colors.White;
