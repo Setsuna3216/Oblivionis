@@ -8,5 +8,7 @@ public class Question
     public int CorrectIndex { get; set; }
     public string Explanation { get; set; } = "";
 
+    public int Id { get; set; }
+
 }
 

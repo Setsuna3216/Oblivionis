@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Oblivionis.App.Services;
 
 namespace Oblivionis.App;
 
@@ -18,7 +19,9 @@ public static class MauiProgram
 #if DEBUG
 		builder.Logging.AddDebug();
 #endif
-
-		return builder.Build();
+        builder.Services.AddSingleton<ApiService>();
+        builder.Services.AddTransient<LoginPage>();
+        builder.Services.AddTransient<MainPage>();
+        return builder.Build();
 	}
 }

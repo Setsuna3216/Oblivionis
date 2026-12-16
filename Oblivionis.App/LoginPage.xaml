@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Oblivionis.App.LoginPage">
+
+    <VerticalStackLayout Padding="32" Spacing="12" MaximumWidthRequest="420" VerticalOptions="Center">
+        <Label Text="Oblivionis" FontSize="32" FontAttributes="Bold" />
+        <Label Text="Sign in" FontSize="20" />
+        <Entry x:Name="ServerEntry" Placeholder="Server" Text="http://localhost:5080" />
+        <Entry x:Name="UsernameEntry" Placeholder="Username" />
+        <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" />
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button x:Name="LoginButton" Text="Log in" Clicked="OnLoginClicked" />
+            <Button x:Name="RegisterButton" Grid.Column="1" Text="Create account" Clicked="OnRegisterClicked" />
+        </Grid>
+        <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" />
+    </VerticalStackLayout>
+
+</ContentPage>

@@ -4,17 +4,16 @@
              x:Class="Oblivionis.App.MainPage">
 
     <ScrollView>
-        <VerticalStackLayout Padding="30" Spacing="12">
-            <Label x:Name="QuestionLabel"
-                   FontSize="20"
-                   LineBreakMode="WordWrap" />
-
+        <VerticalStackLayout Padding="24" Spacing="16">
+            <Label x:Name="QuestionLabel" FontSize="20" />
             <VerticalStackLayout x:Name="OptionsLayout" Spacing="12" />
-
-            <Label x:Name="Explanation"
-                   FontSize="16"
-                   LineBreakMode="WordWrap"
-                   IsVisible="False" />
+            <Label x:Name="ExplanationLabel" FontSize="16" IsVisible="False" />
+            <Grid x:Name="GradeLayout" ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="False">
+                <Button x:Name="AgainButton" Grid.Column="0" Text="Again" Clicked="OnGradeClicked" />
+                <Button x:Name="HardButton"  Grid.Column="1" Text="Hard"  Clicked="OnGradeClicked" />
+                <Button x:Name="GoodButton"  Grid.Column="2" Text="Good"  Clicked="OnGradeClicked" />
+                <Button x:Name="EasyButton"  Grid.Column="3" Text="Easy"  Clicked="OnGradeClicked" />
+            </Grid>
         </VerticalStackLayout>
     </ScrollView>
 

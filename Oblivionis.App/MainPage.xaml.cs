@@ -1,50 +1,88 @@
-﻿using Oblivionis.App.Models;
+﻿using System.Diagnostics;
+using Oblivionis.App.Models;
+using Oblivionis.App.Services;
 
 namespace Oblivionis.App;
 
 public partial class MainPage : ContentPage
 {
-    private bool answered = false;
-    private List<Button> buttons = new();
+    readonly ApiService api;
+    List<Question> questions = new();
 
+    int index = 0;
+    Question question = new();
+    bool answered = false;
+    List<Button> buttons = new();
 
-    private Question question = new()
-    {
-        Text = "A client with emphysema has ABGs: pH 7.25, PaCO2 55, HCO3 26. Interpretation?",
-        Options = new()
-        {
-            "Respiratory acidosis, uncompensated, with hypoxemia",
-            "Metabolic acidosis, partially compensated",
-            "Respiratory alkalosis, uncompensated",
-            "Respiratory acidosis, fully compensated"
-        },
-        CorrectIndex = 0,
-        Explanation = "Correct answer: A. pH 7.25 < 7.35 → acidosis. PaCO2 55 > 45 → respiratory cause. HCO3 26 is within the normal range (22–26) → no metabolic compensation yet, so it is uncompensated."
-    };
-
-    public MainPage()
+    public MainPage(ApiService api)
     {
         InitializeComponent();
+        this.api = api;
+    }
 
-        QuestionLabel.Text = question.Text;
-     
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (questions.Count > 0) return;
+
+        QuestionLabel.Text = "Loading...";
+        try
+        {
+            var cards = await api.GetCardsAsync("az900-q");
+
+            questions = cards
+                .Where(c => c.O.Count > 0 && c.A.Count == 1)
+                .Select(c => new Question
+                {
+                    Id = c.Id,
+                    Text = c.Q,
+                    Options = c.O,
+                    CorrectIndex = c.A[0],
+                    Explanation = c.Ex.Count > c.A[0] ? c.Ex[c.A[0]] : c.Kp
+                })
+                .ToList();
+
+            if (questions.Count == 0)
+            {
+                QuestionLabel.Text = "No questions in this deck.";
+                return;
+            }
+
+            ShowQuestion();
+        }
+        catch (Exception ex)
+        {
+            QuestionLabel.Text = $"Can't reach server: {ex.Message}";
+        }
+    }
+
+    void ShowQuestion()
+    {
+        question = questions[index];
+        answered = false;
+
+        OptionsLayout.Children.Clear();
+        buttons.Clear();
+
+        QuestionLabel.Text = $"{index + 1}/{questions.Count}  {question.Text}";
+        ExplanationLabel.IsVisible = false;
+        GradeLayout.IsVisible = false;
+
+        HardButton.IsEnabled = true;
+        GoodButton.IsEnabled = true;
+        EasyButton.IsEnabled = true;
+
         for (int i = 0; i < question.Options.Count; i++)
         {
             char letter = (char)('A' + i);
-
             var button = new Button { Text = $"{letter}. {question.Options[i]}" };
-            
             button.Clicked += OnOptionClicked;
             OptionsLayout.Children.Add(button);
             buttons.Add(button);
-          
         }
-        Explanation.Text = question.Explanation;
-        
-
     }
 
-    private void OnOptionClicked(object? sender, EventArgs e)
+    void OnOptionClicked(object? sender, EventArgs e)
     {
         if (answered) return;
         answered = true;
@@ -59,8 +97,52 @@ public partial class MainPage : ContentPage
         {
             clicked.BackgroundColor = Colors.Red;
             clicked.TextColor = Colors.White;
+
+            HardButton.IsEnabled = false;
+            GoodButton.IsEnabled = false;
+            EasyButton.IsEnabled = false;
         }
 
-        Explanation.IsVisible = true;
+        ExplanationLabel.Text = question.Explanation;
+        ExplanationLabel.IsVisible = true;
+        GradeLayout.IsVisible = true;
+    }
+
+    async void OnGradeClicked(object? sender, EventArgs e)
+    {
+        int grade;
+        if (sender == AgainButton) grade = 1;
+        else if (sender == HardButton) grade = 3;
+        else if (sender == GoodButton) grade = 4;
+        else grade = 5;
+
+        Debug.WriteLine($"Question {index + 1}: grade {grade}");
+
+        GradeLayout.IsEnabled = false;
+        try
+        {
+            await api.ReviewAsync(question.Id, grade);
+        }
+        catch (Exception ex)
+        {
+            ExplanationLabel.Text = $"Save failed: {ex.Message}";
+            GradeLayout.IsEnabled = true;
+            return;
+        }
+        GradeLayout.IsEnabled = true;
+
+        index++;
+
+        if (index >= questions.Count)
+        {
+            QuestionLabel.Text = "Done!";
+            OptionsLayout.Children.Clear();
+            buttons.Clear();
+            ExplanationLabel.IsVisible = false;
+            GradeLayout.IsVisible = false;
+            return;
+        }
+
+        ShowQuestion();
     }
 }
