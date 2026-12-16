@@ -10,9 +10,10 @@
         <Grid BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}">
             <Grid x:Name="HeaderBody" HorizontalOptions="Center" Padding="0,14" ColumnDefinitions="*,Auto">
                 <VerticalStackLayout>
-                    <Label Text="Oblivionis" Style="{StaticResource Brand}" />
+                    <Label x:Name="DeckNameLabel" Text="Oblivionis" Style="{StaticResource Brand}" />
                     <Label x:Name="StatusLabel" Style="{StaticResource Muted}" />
                 </VerticalStackLayout>
+                <Button Grid.Column="1" Text="← Decks" Style="{StaticResource Secondary}" VerticalOptions="Center" Clicked="OnBackClicked" />
             </Grid>
         </Grid>
         <BoxView Grid.Row="1" Color="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
@@ -41,6 +42,10 @@
                                     TextColor="{AppThemeBinding Light={StaticResource LightGood}, Dark={StaticResource DarkGood}}" />
                             <Button x:Name="EasyButton" Grid.Column="3" Text="Easy" Style="{StaticResource Grade}" Clicked="OnGradeClicked"
                                     TextColor="{AppThemeBinding Light={StaticResource LightAcc}, Dark={StaticResource DarkAcc}}" />
+                        </Grid>
+                        <Grid x:Name="EndLayout" ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="False">
+                            <Button Text="Study all (cram)" Style="{StaticResource Primary}" Clicked="OnCramClicked" />
+                            <Button Grid.Column="1" Text="Back to decks" Style="{StaticResource Secondary}" Clicked="OnBackClicked" />
                         </Grid>
                     </VerticalStackLayout>
                 </Border>

@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using Oblivionis.App.Models;
 
@@ -31,10 +31,20 @@ public class ApiService
         Username = username;
     }
 
-    public async Task<List<CardDto>> GetCardsAsync(string deckId)
+    public async Task LogoutAsync()
     {
-        var deck = await http.GetFromJsonAsync<DeckResponse>($"/api/decks/{deckId}");
-        return deck?.Cards ?? new();
+        try { await http.PostAsync("/api/logout", null); } catch { }
+        Username = "";
+    }
+
+    public async Task<List<DeckSummary>> GetDecksAsync()
+    {
+        return await http.GetFromJsonAsync<List<DeckSummary>>("/api/decks") ?? new();
+    }
+
+    public async Task<DeckResponse> GetDeckAsync(string deckId)
+    {
+        return await http.GetFromJsonAsync<DeckResponse>($"/api/decks/{Uri.EscapeDataString(deckId)}") ?? new();
     }
 
     public async Task ReviewAsync(int cardId, int grade)

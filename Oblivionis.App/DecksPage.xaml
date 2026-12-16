@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Oblivionis.App.Models"
+             x:Class="Oblivionis.App.DecksPage"
+             BackgroundColor="{AppThemeBinding Light={StaticResource LightBg}, Dark={StaticResource DarkBg}}">
+
+    <Grid RowDefinitions="Auto,1,*">
+
+        <Grid BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}">
+            <Grid x:Name="HeaderBody" HorizontalOptions="Center" Padding="0,14" ColumnDefinitions="*,Auto">
+                <VerticalStackLayout>
+                    <Label Text="Oblivionis" Style="{StaticResource Brand}" />
+                    <Label x:Name="StatusLabel" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="Log out" Style="{StaticResource Secondary}" VerticalOptions="Center" Clicked="OnLogoutClicked" />
+            </Grid>
+        </Grid>
+        <BoxView Grid.Row="1" Color="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
+
+        <CollectionView x:Name="DeckList" Grid.Row="2" HorizontalOptions="Center"
+                        SelectionMode="Single" SelectionChanged="OnDeckSelected">
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="0,20,0,12" Spacing="4">
+                    <Label Text="Your decks" Style="{StaticResource H1}" />
+                    <Label x:Name="HintLabel" Text="Pick a deck to review." Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.EmptyView>
+                <Label Text="No decks on your home page yet. Add some from the Library in the web version."
+                       Style="{StaticResource Muted}" Margin="0,8" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:DeckSummary">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding Name}" Style="{StaticResource Body}" FontSize="19" FontAttributes="Bold" />
+                            <Label Text="{Binding Kind}" Style="{StaticResource Muted}" />
+                            <Label Text="{Binding Stats}" Style="{StaticResource Body}" FontSize="15" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>

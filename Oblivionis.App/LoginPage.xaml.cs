@@ -39,7 +39,7 @@ public partial class LoginPage : ContentPage
             else await api.LoginAsync(username, password);
 
             PasswordEntry.Text = "";
-            await Shell.Current.GoToAsync("//main");
+            await Shell.Current.GoToAsync("//decks");
         }
         catch (Exception ex)
         {

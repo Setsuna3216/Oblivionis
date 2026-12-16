@@ -4,10 +4,16 @@ using Oblivionis.App.Services;
 
 namespace Oblivionis.App;
 
-public partial class MainPage : ContentPage
+// Study page. Opened with: study?deck=<deckId>&newLeft=<n>
+public partial class MainPage : ContentPage, IQueryAttributable
 {
+    const int MaxRepeats = 3;
+
     readonly ApiService api;
     List<Question> questions = new();
+    Dictionary<int, int> againCount = new();
+    string deckId = "";
+    int newLeft = 0;
 
     int index = 0;
     Question question = new();
@@ -20,7 +26,6 @@ public partial class MainPage : ContentPage
         InitializeComponent();
         this.api = api;
 
-        // Keep the content at most 760 wide and centered, like the web version.
         SizeChanged += (_, _) =>
         {
             var width = Math.Min(760, Width - 32);
@@ -30,34 +35,57 @@ public partial class MainPage : ContentPage
         };
     }
 
-    protected override async void OnAppearing()
+    // Shell calls this with the values from the navigation URL.
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        base.OnAppearing();
-        if (questions.Count > 0) return;
+        deckId = Convert.ToString(query["deck"]) ?? "";
+        newLeft = int.TryParse(Convert.ToString(query["newLeft"]), out var n) ? n : 0;
+        _ = LoadAsync(cram: false);
+    }
 
-        StatusLabel.Text = $"Signed in as {api.Username}";
-        QuestionLabel.Text = "Loading...";
+    // Review = cards due today (shuffled) + new cards up to today's limit. Cram = every card.
+    async Task LoadAsync(bool cram)
+    {
+        ShowMessage("Loading...");
         try
         {
-            var cards = await api.GetCardsAsync("az900-q");
+            var deck = await api.GetDeckAsync(deckId);
+            DeckNameLabel.Text = deck.Deck.Name;
 
-            questions = cards
-                .Where(c => c.O.Count > 0 && c.A.Count == 1)
-                .Select(c => new Question
-                {
-                    Id = c.Id,
-                    Tag = c.Tag,
-                    Text = c.Q,
-                    Options = c.O,
-                    CorrectIndex = c.A[0],
-                    Explanations = c.Ex,
-                    KeyPoint = c.Kp
-                })
-                .ToList();
+            var today = DateTime.Now.ToString("yyyy-MM-dd");
+            var cards = deck.Cards.Where(c => c.O.Count > 0 && c.A.Count == 1).ToList();
+
+            IEnumerable<CardDto> picked;
+            if (cram)
+            {
+                picked = cards.OrderBy(_ => Random.Shared.Next());
+            }
+            else
+            {
+                var due = cards
+                    .Where(c => deck.Progress.TryGetValue(c.Id, out var p) && string.CompareOrdinal(p.D, today) <= 0)
+                    .OrderBy(_ => Random.Shared.Next());
+                var fresh = cards.Where(c => !deck.Progress.ContainsKey(c.Id)).Take(newLeft);
+                picked = due.Concat(fresh);
+            }
+
+            questions = picked.Select(c => new Question
+            {
+                Id = c.Id,
+                Tag = c.Tag,
+                Text = c.Q,
+                Options = c.O,
+                CorrectIndex = c.A[0],
+                Explanations = c.Ex,
+                KeyPoint = c.Kp
+            }).ToList();
+
+            index = 0;
+            againCount.Clear();
 
             if (questions.Count == 0)
             {
-                QuestionLabel.Text = "No questions in this deck.";
+                ShowEnd("Nothing to review right now. Come back tomorrow, or cram the whole deck.");
                 return;
             }
 
@@ -65,7 +93,7 @@ public partial class MainPage : ContentPage
         }
         catch (Exception ex)
         {
-            QuestionLabel.Text = $"Can't reach server: {ex.Message}";
+            ShowMessage($"Can't reach server: {ex.Message}");
         }
     }
 
@@ -74,7 +102,7 @@ public partial class MainPage : ContentPage
         question = questions[index];
         answered = false;
 
-        StatusLabel.Text = $"Signed in as {api.Username} · {index + 1} / {questions.Count}";
+        StatusLabel.Text = $"{index + 1} / {questions.Count}";
         VerdictLabel.IsVisible = false;
         TagLabel.Text = question.Tag;
         TagChip.IsVisible = question.Tag != "";
@@ -82,6 +110,7 @@ public partial class MainPage : ContentPage
         KeyPointBox.IsVisible = false;
         ErrorLabel.IsVisible = false;
         GradeLayout.IsVisible = false;
+        EndLayout.IsVisible = false;
 
         HardButton.IsEnabled = true;
         GoodButton.IsEnabled = true;
@@ -170,7 +199,7 @@ public partial class MainPage : ContentPage
         else if (sender == GoodButton) grade = 4;
         else grade = 5;
 
-        Debug.WriteLine($"Question {index + 1}: grade {grade}");
+        Debug.WriteLine($"Card {question.Id}: grade {grade}");
 
         GradeLayout.IsEnabled = false;
         try
@@ -186,22 +215,46 @@ public partial class MainPage : ContentPage
         }
         GradeLayout.IsEnabled = true;
 
+        // Missed cards come back at the end of this session (up to 3 times).
+        if (grade == 1)
+        {
+            againCount[question.Id] = againCount.GetValueOrDefault(question.Id) + 1;
+            if (againCount[question.Id] <= MaxRepeats) questions.Add(question);
+        }
+
         index++;
 
         if (index >= questions.Count)
         {
-            StatusLabel.Text = $"Signed in as {api.Username}";
-            VerdictLabel.IsVisible = false;
-            TagChip.IsVisible = false;
-            QuestionLabel.Text = "Done!";
-            OptionsLayout.Children.Clear();
-            KeyPointBox.IsVisible = false;
-            GradeLayout.IsVisible = false;
+            ShowEnd($"Done! You reviewed {questions.Count} cards.");
             return;
         }
 
         ShowQuestion();
     }
+
+    void ShowMessage(string message)
+    {
+        VerdictLabel.IsVisible = false;
+        TagChip.IsVisible = false;
+        QuestionLabel.Text = message;
+        OptionsLayout.Children.Clear();
+        KeyPointBox.IsVisible = false;
+        ErrorLabel.IsVisible = false;
+        GradeLayout.IsVisible = false;
+        EndLayout.IsVisible = false;
+    }
+
+    void ShowEnd(string message)
+    {
+        ShowMessage(message);
+        StatusLabel.Text = "";
+        EndLayout.IsVisible = true;
+    }
+
+    async void OnCramClicked(object? sender, EventArgs e) => await LoadAsync(cram: true);
+
+    async void OnBackClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("..");
 
     static T Res<T>(string key) => (T)Application.Current!.Resources[key];
 

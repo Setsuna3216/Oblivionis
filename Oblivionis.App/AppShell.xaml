@@ -8,6 +8,6 @@
        Title="Oblivionis">
 
     <ShellContent Route="login" ContentTemplate="{DataTemplate local:LoginPage}" />
-    <ShellContent Route="main" ContentTemplate="{DataTemplate local:MainPage}" />
+    <ShellContent Route="decks" ContentTemplate="{DataTemplate local:DecksPage}" />
 
 </Shell>
