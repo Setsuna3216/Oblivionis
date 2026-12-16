@@ -18,6 +18,7 @@ public partial class DecksPage : ContentPage
             if (width <= 0) return;
             DeckList.WidthRequest = width;
             HeaderBody.WidthRequest = width;
+            TitleBlock.WidthRequest = width;
         };
     }
 

@@ -11,7 +11,7 @@
             <Label Text="Each person has their own account and progress." Style="{StaticResource Muted}" Margin="0,0,0,10" />
 
             <Label Text="Server" Style="{StaticResource FieldLabel}" />
-            <Entry x:Name="ServerEntry" Style="{StaticResource Field}" Text="http://localhost:5080" />
+            <Entry x:Name="ServerEntry" Style="{StaticResource Field}" />
 
             <Label Text="Username" Style="{StaticResource FieldLabel}" Margin="0,6,0,0" />
             <Entry x:Name="UsernameEntry" Style="{StaticResource Field}" />
@@ -19,7 +19,13 @@
             <Label Text="Password" Style="{StaticResource FieldLabel}" Margin="0,6,0,0" />
             <Entry x:Name="PasswordEntry" Style="{StaticResource Field}" IsPassword="True" Completed="OnLoginClicked" />
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,14,0,0">
+            <HorizontalStackLayout Spacing="6">
+                <CheckBox x:Name="RememberCheck" VerticalOptions="Center"
+                          Color="{AppThemeBinding Light={StaticResource LightAcc}, Dark={StaticResource DarkAcc}}" />
+                <Label Text="Remember me" Style="{StaticResource Body}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
                 <Button x:Name="LoginButton" Text="Log in" Style="{StaticResource Primary}" Clicked="OnLoginClicked" />
                 <Button x:Name="RegisterButton" Grid.Column="1" Text="Create account" Style="{StaticResource Secondary}" Clicked="OnRegisterClicked" />
             </Grid>

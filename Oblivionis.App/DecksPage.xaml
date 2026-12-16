@@ -5,7 +5,7 @@
              x:Class="Oblivionis.App.DecksPage"
              BackgroundColor="{AppThemeBinding Light={StaticResource LightBg}, Dark={StaticResource DarkBg}}">
 
-    <Grid RowDefinitions="Auto,1,*">
+    <Grid RowDefinitions="Auto,1,Auto,*">
 
         <Grid BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}">
             <Grid x:Name="HeaderBody" HorizontalOptions="Center" Padding="0,14" ColumnDefinitions="*,Auto">
@@ -18,16 +18,15 @@
         </Grid>
         <BoxView Grid.Row="1" Color="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
 
-        <CollectionView x:Name="DeckList" Grid.Row="2" HorizontalOptions="Center"
+        <VerticalStackLayout x:Name="TitleBlock" Grid.Row="2" HorizontalOptions="Center" Padding="0,20,0,12" Spacing="4">
+            <Label Text="Your decks" Style="{StaticResource H1}" />
+            <Label x:Name="HintLabel" Text="Pick a deck to review." Style="{StaticResource Muted}" />
+        </VerticalStackLayout>
+
+        <CollectionView x:Name="DeckList" Grid.Row="3" HorizontalOptions="Center"
                         SelectionMode="Single" SelectionChanged="OnDeckSelected">
-            <CollectionView.Header>
-                <VerticalStackLayout Padding="0,20,0,12" Spacing="4">
-                    <Label Text="Your decks" Style="{StaticResource H1}" />
-                    <Label x:Name="HintLabel" Text="Pick a deck to review." Style="{StaticResource Muted}" />
-                </VerticalStackLayout>
-            </CollectionView.Header>
             <CollectionView.EmptyView>
-                <Label Text="No decks on your home page yet. Add some from the Library in the web version."
+                <Label Text="No decks yet. Import questions or flashcards in the web version, then come back here."
                        Style="{StaticResource Muted}" Margin="0,8" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
