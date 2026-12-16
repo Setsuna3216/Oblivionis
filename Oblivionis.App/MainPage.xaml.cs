@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Oblivionis.App.Models;
 using Oblivionis.App.Services;
 
@@ -12,12 +12,22 @@ public partial class MainPage : ContentPage
     int index = 0;
     Question question = new();
     bool answered = false;
-    List<Button> buttons = new();
+    List<Border> options = new();
+    List<Label> whyLabels = new();
 
     public MainPage(ApiService api)
     {
         InitializeComponent();
         this.api = api;
+
+        // Keep the content at most 760 wide and centered, like the web version.
+        SizeChanged += (_, _) =>
+        {
+            var width = Math.Min(760, Width - 32);
+            if (width <= 0) return;
+            Body.WidthRequest = width;
+            HeaderBody.WidthRequest = width;
+        };
     }
 
     protected override async void OnAppearing()
@@ -25,6 +35,7 @@ public partial class MainPage : ContentPage
         base.OnAppearing();
         if (questions.Count > 0) return;
 
+        StatusLabel.Text = $"Signed in as {api.Username}";
         QuestionLabel.Text = "Loading...";
         try
         {
@@ -35,10 +46,12 @@ public partial class MainPage : ContentPage
                 .Select(c => new Question
                 {
                     Id = c.Id,
+                    Tag = c.Tag,
                     Text = c.Q,
                     Options = c.O,
                     CorrectIndex = c.A[0],
-                    Explanation = c.Ex.Count > c.A[0] ? c.Ex[c.A[0]] : c.Kp
+                    Explanations = c.Ex,
+                    KeyPoint = c.Kp
                 })
                 .ToList();
 
@@ -61,50 +74,91 @@ public partial class MainPage : ContentPage
         question = questions[index];
         answered = false;
 
-        OptionsLayout.Children.Clear();
-        buttons.Clear();
-
-        QuestionLabel.Text = $"{index + 1}/{questions.Count}  {question.Text}";
-        ExplanationLabel.IsVisible = false;
+        StatusLabel.Text = $"Signed in as {api.Username} · {index + 1} / {questions.Count}";
+        VerdictLabel.IsVisible = false;
+        TagLabel.Text = question.Tag;
+        TagChip.IsVisible = question.Tag != "";
+        QuestionLabel.Text = question.Text;
+        KeyPointBox.IsVisible = false;
+        ErrorLabel.IsVisible = false;
         GradeLayout.IsVisible = false;
 
         HardButton.IsEnabled = true;
         GoodButton.IsEnabled = true;
         EasyButton.IsEnabled = true;
 
+        OptionsLayout.Children.Clear();
+        options.Clear();
+        whyLabels.Clear();
+
         for (int i = 0; i < question.Options.Count; i++)
         {
-            char letter = (char)('A' + i);
-            var button = new Button { Text = $"{letter}. {question.Options[i]}" };
-            button.Clicked += OnOptionClicked;
-            OptionsLayout.Children.Add(button);
-            buttons.Add(button);
+            var option = CreateOption(i);
+            OptionsLayout.Children.Add(option);
+            options.Add(option);
         }
     }
 
-    void OnOptionClicked(object? sender, EventArgs e)
+    // One option = a rounded Border with "A." + text, and its explanation hidden underneath.
+    Border CreateOption(int i)
+    {
+        var letter = new Label { Text = $"{(char)('A' + i)}.", Style = Res<Style>("OptionLetter") };
+        var text = new Label { Text = question.Options[i], Style = Res<Style>("OptionText") };
+        var why = new Label
+        {
+            Text = i < question.Explanations.Count ? question.Explanations[i] : "",
+            Style = Res<Style>("OptionWhy"),
+            IsVisible = false
+        };
+        whyLabels.Add(why);
+
+        var grid = new Grid { ColumnSpacing = 8 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        grid.Add(letter, 0, 0);
+        grid.Add(text, 1, 0);
+        grid.Add(why, 1, 1);
+
+        var border = new Border { Style = Res<Style>("Option"), Content = grid };
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += OnOptionTapped;
+        border.GestureRecognizers.Add(tap);
+        return border;
+    }
+
+    void OnOptionTapped(object? sender, TappedEventArgs e)
     {
         if (answered) return;
         answered = true;
 
-        var clicked = (Button)sender!;
-        var correct = buttons[question.CorrectIndex];
+        var clicked = (Border)sender!;
+        var correct = options[question.CorrectIndex];
+        bool isRight = clicked == correct;
 
-        correct.BackgroundColor = Colors.Green;
-        correct.TextColor = Colors.White;
+        correct.BackgroundColor = Theme("OkBg");
+        correct.Stroke = Theme("Good");
 
-        if (clicked != correct)
+        if (!isRight)
         {
-            clicked.BackgroundColor = Colors.Red;
-            clicked.TextColor = Colors.White;
+            clicked.BackgroundColor = Theme("BadBg");
+            clicked.Stroke = Theme("Bad");
 
             HardButton.IsEnabled = false;
             GoodButton.IsEnabled = false;
             EasyButton.IsEnabled = false;
         }
 
-        ExplanationLabel.Text = question.Explanation;
-        ExplanationLabel.IsVisible = true;
+        foreach (var why in whyLabels)
+            why.IsVisible = why.Text != "";
+
+        VerdictLabel.Text = isRight ? "Correct" : "Not quite";
+        VerdictLabel.TextColor = isRight ? Theme("Good") : Theme("Bad");
+        VerdictLabel.IsVisible = true;
+
+        KeyPointLabel.Text = question.KeyPoint;
+        KeyPointBox.IsVisible = question.KeyPoint != "";
         GradeLayout.IsVisible = true;
     }
 
@@ -125,7 +179,8 @@ public partial class MainPage : ContentPage
         }
         catch (Exception ex)
         {
-            ExplanationLabel.Text = $"Save failed: {ex.Message}";
+            ErrorLabel.Text = $"Save failed: {ex.Message}";
+            ErrorLabel.IsVisible = true;
             GradeLayout.IsEnabled = true;
             return;
         }
@@ -135,14 +190,25 @@ public partial class MainPage : ContentPage
 
         if (index >= questions.Count)
         {
+            StatusLabel.Text = $"Signed in as {api.Username}";
+            VerdictLabel.IsVisible = false;
+            TagChip.IsVisible = false;
             QuestionLabel.Text = "Done!";
             OptionsLayout.Children.Clear();
-            buttons.Clear();
-            ExplanationLabel.IsVisible = false;
+            KeyPointBox.IsVisible = false;
             GradeLayout.IsVisible = false;
             return;
         }
 
         ShowQuestion();
+    }
+
+    static T Res<T>(string key) => (T)Application.Current!.Resources[key];
+
+    // Picks the light or dark version of a palette color, e.g. Theme("Good") -> LightGood / DarkGood.
+    static Color Theme(string name)
+    {
+        var prefix = Application.Current!.RequestedTheme == AppTheme.Dark ? "Dark" : "Light";
+        return Res<Color>(prefix + name);
     }
 }

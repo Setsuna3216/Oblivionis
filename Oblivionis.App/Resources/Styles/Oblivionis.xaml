@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Same palette as Oblivionis Lite -->
+    <Color x:Key="LightBg">#EEF1F5</Color>
+    <Color x:Key="DarkBg">#0F141B</Color>
+    <Color x:Key="LightCard">#FFFFFF</Color>
+    <Color x:Key="DarkCard">#18202A</Color>
+    <Color x:Key="LightInk">#17202B</Color>
+    <Color x:Key="DarkInk">#E7ECF2</Color>
+    <Color x:Key="LightMute">#5B6675</Color>
+    <Color x:Key="DarkMute">#9AA6B5</Color>
+    <Color x:Key="LightLine">#D6DCE4</Color>
+    <Color x:Key="DarkLine">#2A3542</Color>
+    <Color x:Key="LightMist">#E6ECF4</Color>
+    <Color x:Key="DarkMist">#223040</Color>
+    <Color x:Key="LightAcc">#1F4E8C</Color>
+    <Color x:Key="DarkAcc">#7FA8E0</Color>
+    <Color x:Key="LightAccInk">#FFFFFF</Color>
+    <Color x:Key="DarkAccInk">#0F141B</Color>
+    <Color x:Key="LightGood">#1D7A4A</Color>
+    <Color x:Key="DarkGood">#5CC48C</Color>
+    <Color x:Key="LightOkBg">#E4F3EA</Color>
+    <Color x:Key="DarkOkBg">#163325</Color>
+    <Color x:Key="LightBad">#A3352B</Color>
+    <Color x:Key="DarkBad">#E3877D</Color>
+    <Color x:Key="LightBadBg">#F8E6E3</Color>
+    <Color x:Key="DarkBadBg">#3A1F1C</Color>
+    <Color x:Key="LightHard">#9A6A12</Color>
+    <Color x:Key="DarkHard">#E0B45C</Color>
+
+    <Style x:Key="Brand" TargetType="Label">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightAcc}, Dark={StaticResource DarkAcc}}" />
+    </Style>
+
+    <Style x:Key="H1" TargetType="Label">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+    </Style>
+
+    <Style x:Key="Body" TargetType="Label">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+    </Style>
+
+    <Style x:Key="FieldLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+    </Style>
+
+    <Style x:Key="Muted" TargetType="Label">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightMute}, Dark={StaticResource DarkMute}}" />
+    </Style>
+
+    <Style x:Key="Error" TargetType="Label">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightBad}, Dark={StaticResource DarkBad}}" />
+    </Style>
+
+    <Style x:Key="QuestionText" TargetType="Label">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="LineHeight" Value="1.2" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+    </Style>
+
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="22" />
+    </Style>
+
+    <Style x:Key="Option" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+
+    <Style x:Key="OptionLetter" TargetType="Label">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+    </Style>
+
+    <Style x:Key="OptionText" TargetType="Label">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+    </Style>
+
+    <Style x:Key="OptionWhy" TargetType="Label">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightMute}, Dark={StaticResource DarkMute}}" />
+    </Style>
+
+    <Style x:Key="Tag" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightMist}, Dark={StaticResource DarkMist}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <Style x:Key="TagText" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightAcc}, Dark={StaticResource DarkAcc}}" />
+    </Style>
+
+    <Style x:Key="KeyPoint" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightMist}, Dark={StaticResource DarkMist}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+
+    <Style x:Key="Field" TargetType="Entry">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource LightMute}, Dark={StaticResource DarkMute}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
+    </Style>
+
+    <Style x:Key="BaseButton" TargetType="Button">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.85" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.7" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.35" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightAcc}, Dark={StaticResource DarkAcc}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightAccInk}, Dark={StaticResource DarkAccInk}}" />
+    </Style>
+
+    <Style x:Key="Secondary" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="FontAttributes" Value="None" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource LightInk}, Dark={StaticResource DarkInk}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+
+    <Style x:Key="Grade" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="Padding" Value="4,12" />
+    </Style>
+
+</ResourceDictionary>

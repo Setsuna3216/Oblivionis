@@ -1,19 +1,31 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Oblivionis.App.LoginPage">
+             x:Class="Oblivionis.App.LoginPage"
+             BackgroundColor="{AppThemeBinding Light={StaticResource LightBg}, Dark={StaticResource DarkBg}}">
 
-    <VerticalStackLayout Padding="32" Spacing="12" MaximumWidthRequest="420" VerticalOptions="Center">
-        <Label Text="Oblivionis" FontSize="32" FontAttributes="Bold" />
-        <Label Text="Sign in" FontSize="20" />
-        <Entry x:Name="ServerEntry" Placeholder="Server" Text="http://localhost:5080" />
-        <Entry x:Name="UsernameEntry" Placeholder="Username" />
-        <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" />
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button x:Name="LoginButton" Text="Log in" Clicked="OnLoginClicked" />
-            <Button x:Name="RegisterButton" Grid.Column="1" Text="Create account" Clicked="OnRegisterClicked" />
-        </Grid>
-        <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" />
-    </VerticalStackLayout>
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="10" MaximumWidthRequest="440" VerticalOptions="Center">
+            <Label Text="Oblivionis" Style="{StaticResource Brand}" />
+            <Label Text="Sign in" Style="{StaticResource H1}" Margin="0,8,0,0" />
+            <Label Text="Each person has their own account and progress." Style="{StaticResource Muted}" Margin="0,0,0,10" />
+
+            <Label Text="Server" Style="{StaticResource FieldLabel}" />
+            <Entry x:Name="ServerEntry" Style="{StaticResource Field}" Text="http://localhost:5080" />
+
+            <Label Text="Username" Style="{StaticResource FieldLabel}" Margin="0,6,0,0" />
+            <Entry x:Name="UsernameEntry" Style="{StaticResource Field}" />
+
+            <Label Text="Password" Style="{StaticResource FieldLabel}" Margin="0,6,0,0" />
+            <Entry x:Name="PasswordEntry" Style="{StaticResource Field}" IsPassword="True" Completed="OnLoginClicked" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,14,0,0">
+                <Button x:Name="LoginButton" Text="Log in" Style="{StaticResource Primary}" Clicked="OnLoginClicked" />
+                <Button x:Name="RegisterButton" Grid.Column="1" Text="Create account" Style="{StaticResource Secondary}" Clicked="OnRegisterClicked" />
+            </Grid>
+
+            <Label x:Name="ErrorLabel" Style="{StaticResource Error}" IsVisible="False" />
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

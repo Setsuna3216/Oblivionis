@@ -1,20 +1,52 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Oblivionis.App.MainPage">
+             x:Class="Oblivionis.App.MainPage"
+             BackgroundColor="{AppThemeBinding Light={StaticResource LightBg}, Dark={StaticResource DarkBg}}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="16">
-            <Label x:Name="QuestionLabel" FontSize="20" />
-            <VerticalStackLayout x:Name="OptionsLayout" Spacing="12" />
-            <Label x:Name="ExplanationLabel" FontSize="16" IsVisible="False" />
-            <Grid x:Name="GradeLayout" ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="False">
-                <Button x:Name="AgainButton" Grid.Column="0" Text="Again" Clicked="OnGradeClicked" />
-                <Button x:Name="HardButton"  Grid.Column="1" Text="Hard"  Clicked="OnGradeClicked" />
-                <Button x:Name="GoodButton"  Grid.Column="2" Text="Good"  Clicked="OnGradeClicked" />
-                <Button x:Name="EasyButton"  Grid.Column="3" Text="Easy"  Clicked="OnGradeClicked" />
+    <Grid RowDefinitions="Auto,1,*">
+
+        <!-- Header -->
+        <Grid BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}">
+            <Grid x:Name="HeaderBody" HorizontalOptions="Center" Padding="0,14" ColumnDefinitions="*,Auto">
+                <VerticalStackLayout>
+                    <Label Text="Oblivionis" Style="{StaticResource Brand}" />
+                    <Label x:Name="StatusLabel" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
             </Grid>
-        </VerticalStackLayout>
-    </ScrollView>
+        </Grid>
+        <BoxView Grid.Row="1" Color="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
+
+        <!-- Study card -->
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout x:Name="Body" HorizontalOptions="Center" Padding="0,20,0,32">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label x:Name="VerdictLabel" FontSize="22" FontAttributes="Bold" IsVisible="False" />
+                        <Border x:Name="TagChip" Style="{StaticResource Tag}" IsVisible="False">
+                            <Label x:Name="TagLabel" Style="{StaticResource TagText}" />
+                        </Border>
+                        <Label x:Name="QuestionLabel" Style="{StaticResource QuestionText}" />
+                        <VerticalStackLayout x:Name="OptionsLayout" Spacing="10" />
+                        <Border x:Name="KeyPointBox" Style="{StaticResource KeyPoint}" IsVisible="False">
+                            <Label x:Name="KeyPointLabel" Style="{StaticResource Body}" />
+                        </Border>
+                        <Label x:Name="ErrorLabel" Style="{StaticResource Error}" IsVisible="False" />
+                        <Grid x:Name="GradeLayout" ColumnDefinitions="*,*,*,*" ColumnSpacing="8" IsVisible="False">
+                            <Button x:Name="AgainButton" Grid.Column="0" Text="Again" Style="{StaticResource Grade}" Clicked="OnGradeClicked"
+                                    TextColor="{AppThemeBinding Light={StaticResource LightBad}, Dark={StaticResource DarkBad}}" />
+                            <Button x:Name="HardButton" Grid.Column="1" Text="Hard" Style="{StaticResource Grade}" Clicked="OnGradeClicked"
+                                    TextColor="{AppThemeBinding Light={StaticResource LightHard}, Dark={StaticResource DarkHard}}" />
+                            <Button x:Name="GoodButton" Grid.Column="2" Text="Good" Style="{StaticResource Grade}" Clicked="OnGradeClicked"
+                                    TextColor="{AppThemeBinding Light={StaticResource LightGood}, Dark={StaticResource DarkGood}}" />
+                            <Button x:Name="EasyButton" Grid.Column="3" Text="Easy" Style="{StaticResource Grade}" Clicked="OnGradeClicked"
+                                    TextColor="{AppThemeBinding Light={StaticResource LightAcc}, Dark={StaticResource DarkAcc}}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
 
 </ContentPage>
