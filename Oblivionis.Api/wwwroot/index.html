@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oblivionis</title>
+<meta name="x-search" content="A spaced-repetition study app for exam prep with multiple-choice questions and flashcards. You pick a deck, answer questions, see an explanation for every option, and missed questions come back until you get them right. Clean white layout with a green accent, works on phone and desktop. Similar to Anki or a quiz-based wrong-answer notebook.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0f141b);--ink:light-dark(#17202b,#e7ecf2);--mute:light-dark(#5b6675,#9aa6b5);--line:light-dark(#d6dce4,#2a3542);--card:light-dark(#ffffff,#18202a);--mist:light-dark(#e6ecf4,#223040);--acc:light-dark(#1f4e8c,#7fa8e0);--accink:light-dark(#ffffff,#0f141b);--good:light-dark(#1d7a4a,#5cc48c);--okbg:light-dark(#e4f3ea,#163325);--bad:light-dark(#a3352b,#e3877d);--badbg:light-dark(#f8e6e3,#3a1f1c);--hard:light-dark(#9a6a12,#e0b45c);--sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--mono:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--sans);line-height:1.2;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:8px 14px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+header h1{font-size:20px;cursor:pointer;color:var(--acc)}
+header small{font-size:13px;color:var(--mute)}
+.prof{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.prof button{background:var(--card);border-color:var(--line);color:var(--ink);border-radius:999px;min-height:36px;padding:4px 12px;font-size:14px}
+.prof button.on{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+</style>
+<header><div class="wrap">
+  <div><h1 id="home-link">Oblivionis</h1><small id="sync">Local server</small></div>
+  <div class="prof" id="profiles"></div>
+</div></header>
+
+<style>
+main{padding:20px 0 60px}
+.grp{margin:8px 0 26px}
+.grp h2{font-size:13px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-family:var(--mono)}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.deck{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.deck h3{font-size:19px;margin-bottom:4px}
+.nums{display:flex;gap:16px;margin:10px 0 12px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.nums b{display:block;font:600 22px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.nums .due b{color:var(--good)}.nums .wr b{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:999px}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+.bars{margin-top:14px;display:grid;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i span{display:block;height:100%;background:var(--acc)}
+.bar em{font-style:normal;color:var(--mute);text-align:right}
+.hint{font-size:14px;color:var(--mute)}
+.nums small{font-size:12px}
+.limit{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.limit label{flex:1 1 200px}
+.limit input{width:90px;font:16px var(--mono);border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+</style>
+<main class="wrap">
+<section id="v-login" hidden></section>
+<section id="v-home"></section>
+<section id="v-deck" hidden></section>
+
+<style>
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.prog span{display:block;height:100%;background:var(--acc);width:0}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+.tag{display:inline-block;font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--acc);background:var(--mist);padding:3px 8px;border-radius:6px;margin-bottom:10px}
+.sata{display:inline-block;font-size:13px;font-weight:600;background:var(--mist);color:var(--ink);border-radius:999px;padding:2px 10px;margin:0 0 8px 6px}
+.stem{font-size:18px;line-height:1.5;margin:0 0 14px;white-space:pre-line}
+.opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:12px;line-height:1.45}
+.opt .k{font-weight:600;margin-right:8px}
+.opt.sel{border-color:var(--acc);background:var(--mist)}
+.opt.ok{background:var(--okbg);border-color:var(--good)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt .why{display:block;font-size:14px;color:var(--mute);margin-top:6px;white-space:pre-line}
+.opt.ok .why,.opt.bad .why{color:var(--ink)}
+.kp{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--mist);font-size:15px;white-space:pre-line}
+.verdict{font:600 20px/1.2 var(--sans);margin:4px 0 10px}
+.verdict.y{color:var(--good)}.verdict.n{color:var(--bad)}
+.front{font:600 24px/1.3 var(--sans);white-space:pre-line;margin:6px 0 14px}
+.back{font-size:17px;white-space:pre-line;border-top:1px solid var(--line);padding-top:14px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.grades button{font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}
+.grades button small{display:block;font:500 12px var(--mono);color:var(--mute)}
+.grades .again{color:var(--bad)}.grades .hard{color:var(--hard)}.grades .good{color:var(--good)}.grades .easy{color:var(--acc)}
+.grades button:disabled{opacity:.35;cursor:not-allowed}
+.legend{font-size:13px;color:var(--mute);line-height:1.6;margin-top:10px}
+.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:flex-end}
+.act button{flex:0 1 auto}
+.keys{font-size:13px;color:var(--mute);margin-top:10px}
+@media (max-width:560px){.keys{display:none}.stem{font-size:17px}}
+</style>
+<section id="v-study" hidden></section>
+<section id="v-library" hidden></section>
+
+<style>
+textarea{width:100%;min-height:180px;font:14px/1.5 var(--mono);border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+input[type=text],input[type=password]{font:16px var(--sans);border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);width:100%}
+label{display:block;font-weight:600;margin:12px 0 6px}
+pre{background:var(--mist);padding:10px;border-radius:10px;font-size:13px;white-space:pre-wrap}
+.msg{margin-top:10px;font-weight:600}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+</style>
+<section id="v-import" hidden></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let NEW_LIMIT=50;
+
+async function api(path,opts={}){
+  const r=await fetch(path,{method:opts.method||'GET',headers:opts.body?{'Content-Type':'application/json'}:{},body:opts.body?JSON.stringify(opts.body):undefined,credentials:'same-origin'});
+  if(r.status===401){showLogin();throw new Error('Please log in.')}
+  const t=await r.text();const j=t?JSON.parse(t):null;
+  if(!r.ok)throw new Error(j?.error||('Error '+r.status));
+  return j;
+}
+const setSync=t=>{$('#sync').textContent=t};
+
+/* ---------- views ---------- */
+const views=['login','home','deck','study','import','library'];
+function show(v){for(const x of views)$('#v-'+x).hidden=x!==v;window.scrollTo(0,0)}
+let me=null;
+function renderHeader(){
+  $('#profiles').innerHTML=me?`<button class="on" disabled>${esc(me)}</button><button data-a="logout">Log out</button>`:'';
+}
+$('#profiles').addEventListener('click',async e=>{
+  if(e.target.closest('[data-a="logout"]')){await api('/api/logout',{method:'POST'});me=null;showLogin()}
+});
+function showLogin(){
+  me=null;renderHeader();
+  $('#v-login').innerHTML=`<h2 style="font-size:30px;margin-bottom:6px">Sign in</h2><p class="hint">Each person has their own account and progress on this computer.</p>
+  <form id="lf" style="max-width:380px"><label for="lu">Username</label><input type="text" id="lu" autocomplete="username" required>
+  <label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password" required>
+  <div class="row" style="margin-top:14px"><button class="pri" data-m="login">Log in</button><button data-m="register">Create account</button></div>
+  <p class="msg" id="lmsg" style="color:var(--bad)"></p></form>`;
+  show('login');
+}
+$('#v-login').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-m]');if(!b)return;e.preventDefault();
+  const body={username:$('#lu').value,password:$('#lp').value};
+  try{const r=await api('/api/'+b.dataset.m,{method:'POST',body});me=r.username;await home()}
+  catch(err){$('#lmsg').textContent=err.message}
+});
+
+let DECKS=[];
+async function home(){
+  renderHeader();
+  DECKS=await api('/api/decks');
+  const groups={};for(const d of DECKS)(groups[d.group||'My decks']??=[]).push(d);
+  let h='';
+  for(const[g,ds]of Object.entries(groups)){
+    h+=`<div class="grp"><h2>${esc(g)}</h2><div class="decks">`;
+    for(const d of ds){
+      h+=`<div class="deck"><h3>${esc(d.name)}</h3><div class="hint">${d.type==='mcq'?'Multiple choice':'Flashcards'} · ${d.total} cards</div>
+      <div class="nums"><span class="due"><b>${d.due}</b>due</span><span><b>${d.newLeft}</b>new today${d.fresh>d.newLeft?` <small>(${d.fresh} unseen)</small>`:''}</span><span class="wr"><b>${d.wrong}</b>mistakes</span></div>
+      <div class="row"><button class="pri" data-go="review" data-d="${esc(d.id)}">Review</button><button data-go="open" data-d="${esc(d.id)}">More…</button></div></div>`}
+    h+='</div></div>';
+  }
+  if(!DECKS.length)h+=`<div class="deck" style="max-width:560px;margin-bottom:20px"><h3>Your home is empty</h3><p class="hint">Import your own questions or flashcards (CSV or JSON) to get started. Decks shared with you are in the Library; add them to show them here.</p></div>`;
+  h+=`<div class="row" style="max-width:520px"><button class="pri" data-go="library">Library</button><button data-go="import">Import questions or cards</button></div>
+  <div class="deck" style="max-width:560px;margin-top:20px"><h3 style="font-size:17px">Daily limit</h3>
+    <div class="limit"><label for="nlim" style="margin:0;font-weight:500">New cards per deck per day</label><input id="nlim" type="number" min="0" max="9999" inputmode="numeric" value="${NEW_LIMIT}"><button data-go="savelim">Save</button></div>
+    <div class="row" style="margin-top:10px"><button data-go="resetnew">Reset today's count now</button></div>
+    <p class="hint" style="margin:8px 0 0">Review = due cards plus new ones up to this limit. Reset gives you a fresh day's worth of new cards immediately instead of waiting until midnight. Missed cards come back in the same session until you get them right.</p></div>`;
+  $('#v-home').innerHTML=h;show('home');setSync('Signed in as '+me);
+}
+$('#v-home').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-go]');if(!b)return;
+  if(b.dataset.go==='import')return openImport();
+  if(b.dataset.go==='library')return openLibrary();
+  if(b.dataset.go==='savelim'){
+    const v=Math.max(0,Math.min(9999,parseInt($('#nlim').value,10)||0));
+    try{const r=await api('/api/settings',{method:'POST',body:{newPerDay:v}});NEW_LIMIT=r.newPerDay;await home();setSync(`Limit saved: ${NEW_LIMIT} new per deck per day`)}catch(err){setSync(err.message)}
+    return;
+  }
+  if(b.dataset.go==='resetnew'){
+    try{await api('/api/new-reset',{method:'POST'});await home();setSync("Today's new-card count reset")}catch(err){setSync(err.message)}
+    return;
+  }
+  try{await loadDeck(b.dataset.d);if(b.dataset.go==='review')start('review',new Set());else{curTags=new Set();renderDeck();show('deck')}}
+  catch(err){alertMsg(err.message)}
+});
+$('#home-link').addEventListener('click',()=>{if(me)home()});
+function alertMsg(m){setSync(m)}
+
+/* ---------- deck ---------- */
+let D=null,P={},curTags=new Set();
+async function loadDeck(id){const r=await api('/api/decks/'+encodeURIComponent(id));D={...r.deck,cards:r.cards};P=r.progress||{}}
+function counts(tags){
+  const t=today();let nw=0,due=0,wr=0,seen=0;
+  for(const c of D.cards){if(tags.size&&!tags.has(c.tag))continue;const s=P[c.id];if(!s)nw++;else{seen++;if(s.d<=t)due++;if(s.x)wr++}}
+  return{nw,due,wr,total:nw+seen};
+}
+function renderDeck(){
+  const c=counts(curTags),tags=[...new Set(D.cards.map(x=>x.tag))];
+  const st=tags.map(t=>{let a=0,ok=0,n=0;for(const x of D.cards)if(x.tag===t){n++;const s=P[x.id];if(s){a+=s.c+s.w;ok+=s.c}}return{t,n,pct:a?Math.round(ok/a*100):null}});
+  $('#v-deck').innerHTML=`<div class="top"><button data-a="back">← Decks</button><span class="row" style="flex:0 1 auto">${D.mine?'<button data-a="share">Share…</button>':''}<button data-a="unpin">Remove from home</button></span></div>
+  <h2 style="font-size:30px">${esc(D.name)}</h2>
+  <p class="hint">Pick topics to focus on (none = all).</p>
+  <div class="chips">${tags.map(t=>`<button data-t="${esc(t)}" class="${curTags.has(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
+  <div class="nums"><span class="due"><b>${c.due}</b>due</span><span><b>${c.nw}</b>new</span><span class="wr"><b>${c.wr}</b>mistakes</span><span><b>${c.total}</b>selected</span></div>
+  <div class="row"><button class="pri" data-a="review">Review (${c.due} due + new)</button><button data-a="cram">Cram all ${c.total}</button><button data-a="wrong" ${c.wr?'':'disabled'}>Mistakes (${c.wr})</button></div>
+  <h3 style="margin-top:22px;font-size:18px">Accuracy by topic</h3>
+  <div class="bars">${st.map(s=>`<div class="bar"><span>${esc(s.t)} <span class="hint">(${s.n})</span></span><i><span style="width:${s.pct??0}%"></span></i><em>${s.pct===null?'—':s.pct+'%'}</em></div>`).join('')}</div>
+  <div class="row" style="margin-top:22px;max-width:420px"><button data-a="reset">Reset my progress for this deck</button></div>`;
+}
+$('#v-deck').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){const t=b.dataset.t;curTags.has(t)?curTags.delete(t):curTags.add(t);renderDeck();return}
+  const a=b.dataset.a;
+  if(a==='back')home();
+  else if(a==='review'||a==='cram'||a==='wrong')start(a,curTags);
+  else if(a==='reset')ask('Type RESET to clear your progress on this deck','',async v=>{if(v==='RESET'){await api(`/api/decks/${encodeURIComponent(D.id)}/reset`,{method:'POST'});P={};renderDeck()}});
+  else if(a==='unpin'){await api(`/api/decks/${encodeURIComponent(D.id)}/home`,{method:'POST',body:{on:false}});home()}
+  else if(a==='share')shareDeck(D.id);
+});
+function ask(title,val,cb){
+  $('#dlgf').innerHTML=`<label for="dlgi">${esc(title)}</label><input type="text" id="dlgi" value="${esc(val)}"><div class="act"><button value="cancel">Cancel</button><button class="pri" value="ok">OK</button></div>`;
+  const d=$('#dlg');d.returnValue='';d.showModal();$('#dlgi').focus();
+  d.onclose=()=>{if(d.returnValue==='ok')cb($('#dlgi').value.trim())};
+}
+
+/* ---------- library ---------- */
+async function openLibrary(){
+  const L=await api('/api/library');
+  const order=['My decks','Shared with me','Built-in'];
+  let h=`<div class="top"><button data-a="back">← Home</button><button data-a="import">Import</button></div><h2 style="font-size:30px">Library</h2>
+  <p class="hint">Everything you can study. Add a deck to put it on your home page. Decks you import are private until you share them.</p>`;
+  for(const sec of order){
+    const ds=L.filter(d=>d.section===sec);if(!ds.length)continue;
+    h+=`<div class="grp"><h2>${esc(sec)}</h2><div class="decks">`;
+    for(const d of ds)h+=`<div class="deck"><h3>${esc(d.name)}</h3><div class="hint">${d.type==='mcq'?'Multiple choice':'Flashcards'} · ${d.total} cards${d.group&&sec==='Built-in'?' · '+esc(d.group):''}${d.owner&&!d.mine?' · from '+esc(d.owner):''}</div>
+      <div class="row" style="margin-top:12px">${d.onHome?`<button data-a="unpin" data-d="${esc(d.id)}">On home ✓ · Remove</button>`:`<button class="pri" data-a="pin" data-d="${esc(d.id)}">Add to home</button>`}
+      ${d.mine?`<button data-a="share" data-d="${esc(d.id)}">Share…</button><button data-a="del" data-d="${esc(d.id)}">Delete</button>`:''}</div></div>`;
+    h+='</div></div>';
+  }
+  if(!L.length)h+='<p>No decks yet.</p>';
+  $('#v-library').innerHTML=h;show('library');
+}
+function shareDeck(id){
+  ask('Share with which username?','',async v=>{
+    if(!v)return;
+    try{const r=await api(`/api/decks/${encodeURIComponent(id)}/share`,{method:'POST',body:{username:v}});setSync('Shared with '+r.shared+' — it is in their Library')}
+    catch(err){setSync('Share failed: '+err.message)}
+  });
+}
+$('#v-library').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.d;
+  try{
+    if(a==='back')return home();
+    if(a==='import')return openImport();
+    if(a==='pin'||a==='unpin'){await api(`/api/decks/${encodeURIComponent(id)}/home`,{method:'POST',body:{on:a==='pin'}});return openLibrary()}
+    if(a==='share')return shareDeck(id);
+    if(a==='del')ask('Type DELETE to delete this deck for everyone it is shared with','',async v=>{if(v==='DELETE'){await api('/api/decks/'+encodeURIComponent(id),{method:'DELETE'});openLibrary()}});
+  }catch(err){setSync(err.message)}
+});
+
+/* ---------- study session ---------- */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function buildQueue(mode,tags){
+  const t=today(),pool=D.cards.filter(c=>!tags.size||tags.has(c.tag));
+  if(mode==='cram')return shuffle(pool.slice());
+  if(mode==='wrong')return shuffle(pool.filter(c=>P[c.id]?.x));
+  return shuffle(pool.filter(c=>P[c.id]&&P[c.id].d<=t)).concat(pool.filter(c=>!P[c.id]).slice(0,Math.max(0,NEW_LIMIT-(D.newToday||0))));
+}
+let Q=[],qi=0,sess=null,cur=null;
+function start(mode,tags){
+  Q=buildQueue(mode,tags);sess={mode,done:0,ok:0,miss:new Map(),reps:new Map()};qi=0;show('study');
+  if(!Q.length){$('#v-study').innerHTML=`<div class="top"><button data-a="exit">← Back</button></div><h2>Nothing to review</h2><p class="hint">No cards are due${D.cards.some(c=>!P[c.id])?` and you've used today's ${NEW_LIMIT} new cards`:''}. Reset today's count for more new cards now, or open More… and use Cram to go through everything again.</p><div class="row" style="max-width:420px;margin-top:12px">${D.cards.some(c=>!P[c.id])?'<button class="pri" data-a="resetnew">Reset today\'s count &amp; continue</button>':''}<button data-a="exit">Back</button></div>`;cur=null;return}
+  card();
+}
+function header(){
+  const pct=Math.round(sess.done/(sess.done+Q.length-qi)*100)||0;
+  const name={review:'Review',cram:'Cram',wrong:'Mistakes'}[sess.mode];
+  return `<div class="top"><button data-a="exit">← End session</button><span class="hint">${name} · ${sess.done} done · ${Q.length-qi} left · ${sess.ok} correct</span></div><div class="prog"><span style="width:${pct}%"></span></div>`;
+}
+function card(){
+  if(qi>=Q.length)return finish();
+  cur={c:Q[qi],sel:new Set(),answered:false,correct:false,guessed:false,flipped:false};
+  D.type==='mcq'?drawMcq():drawCard();
+}
+function nextIvl(st,g){
+  const r=st?.r||0,i=st?.i||0,e=st?.e||2.5;
+  if(g<3)return 0;
+  const good=r===0?1:r===1?6:Math.max(i+1,Math.round(i*e));
+  if(g===3)return r===0?1:Math.max(i+1,Math.round(Math.max(i,1)*1.2));
+  if(g===5)return r===0?4:Math.max(good+1,Math.round(good*1.3));
+  return good;
+}
+function fmtIvl(d){return d<1?'today':d<30?d+'d':d<365?(d/30).toFixed(1).replace(/\.0$/,'')+'mo':(d/365).toFixed(1).replace(/\.0$/,'')+'y'}
+function gradeBar(onlyAgain){
+  const st=P[cur.c.id];
+  const B=[[1,'Again','again'],[3,'Hard','hard'],[4,'Good','good'],[5,'Easy','easy']];
+  return `<div class="grades">${B.map(([g,n,c],k)=>`<button class="${c}" data-g="${g}" ${onlyAgain&&g!==1?'disabled':''}>${n}<small>${k+1} · ${fmtIvl(nextIvl(st,g))}</small></button>`).join('')}</div>
+  <div class="legend"><b>Again</b>: wrong, guessed, or blanked (the only choice when wrong) · <b>Hard</b>: right but slow or unsure · <b>Good</b>: right and you can say why the others are wrong · <b>Easy</b>: instant</div>`;
+}
+function drawMcq(){
+  const c=cur.c,multi=c.a.length>1,A=cur.answered;
+  let h=header()+`<div class="qcard">${A?`<div class="verdict ${cur.correct?'y':'n'}">${cur.correct?'Correct':'Not quite — this one will come back'}</div>`:''}<span class="tag">${esc(c.tag)}</span>${multi?'<span class="sata">Select all that apply</span>':''}<p class="stem">${esc(c.q)}</p>`;
+  c.o.forEach((o,i)=>{
+    let cls='opt';
+    if(A){if(c.a.includes(i))cls+=' ok';else if(cur.sel.has(i))cls+=' bad'}else if(cur.sel.has(i))cls+=' sel';
+    const missed=A&&multi&&c.a.includes(i)&&!cur.sel.has(i);
+    h+=`<button class="${cls}" data-o="${i}"><span class="k">${String.fromCharCode(65+i)}.</span>${esc(o)}${missed?' <b style="color:var(--bad)">(you missed this one)</b>':''}${A&&c.ex&&c.ex[i]?`<span class="why">${esc(c.ex[i])}</span>`:''}</button>`;
+  });
+  if(A)h+=`${c.kp?`<div class="kp">${esc(c.kp)}</div>`:''}${gradeBar(!cur.correct)}`;
+  else if(multi)h+=`<div class="act"><button class="pri" data-a="check" ${cur.sel.size?'':'disabled'}>Check answer (Enter)</button></div>`;
+  h+=`<div class="keys">${A?`Keys: 1 Again · 2 Hard · 3 Good · 4 Easy · Enter = ${cur.correct?'Good':'Again'}`:`Keys: A–${String.fromCharCode(64+c.o.length)} or 1–${c.o.length} to choose${multi?' · Enter to check':''}`}</div></div>`;
+  $('#v-study').innerHTML=h;
+}
+function answerMcq(){const c=cur.c;cur.answered=true;cur.correct=c.a.length===cur.sel.size&&c.a.every(i=>cur.sel.has(i));drawMcq()}
+function drawCard(){
+  const c=cur.c;
+  let h=header()+`<div class="qcard"><span class="tag">${esc(c.tag)}</span><div class="front">${esc(c.front)}</div>`;
+  if(cur.flipped)h+=`<div class="back">${esc(c.back)}</div>${c.note?`<div class="kp">${esc(c.note)}</div>`:''}
+    ${gradeBar(false)}`;
+  else h+=`<div class="act"><button class="pri" data-a="flip" style="width:100%">Show answer (Space)</button></div>`;
+  h+=`<div class="keys">Keys: Space to show · 1 Again · 2 Hard · 3 Good · 4 Easy</div></div>`;
+  $('#v-study').innerHTML=h;
+}
+async function commit(q){
+  const c=cur.c;
+  try{P[c.id]=await api('/api/review',{method:'POST',body:{cardId:c.id,grade:q}});setSync('Saved')}
+  catch(err){setSync('Not saved: '+err.message)}
+  sess.done++;
+  if(q>=3)sess.ok++;
+  else{sess.miss.set(c.id,c);const n=(sess.reps.get(c.id)||0)+1;sess.reps.set(c.id,n);if(n<=3)Q.splice(Math.min(Q.length,qi+4),0,c)}
+  qi++;card();
+}
+function finish(){
+  const miss=[...sess.miss.values()];cur=null;sess.lastMiss=miss;
+  $('#v-study').innerHTML=`<div class="top"><button data-a="exit">← Decks</button></div>
+  <h2 style="font-size:32px">Session done</h2>
+  <div class="nums"><span><b>${sess.done}</b>answers</span><span class="due"><b>${sess.ok}</b>correct</span><span class="wr"><b>${miss.length}</b>cards missed</span></div>
+  ${miss.length?`<h3 style="font-size:18px;margin:16px 0 8px">Missed this time</h3><ol>${miss.map(c=>`<li style="margin-bottom:6px">${esc(c.q||c.front)}</li>`).join('')}</ol>`:'<p>No misses. Nice.</p>'}
+  <div class="row" style="max-width:520px;margin-top:16px">${miss.length?'<button class="pri" data-a="again">Drill missed again</button>':''}<button data-a="exit">Back to decks</button></div>`;
+}
+let busy=false;
+$('#v-study').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;
+  const a=b.dataset.a;
+  if(a==='exit'){home();return}
+  if(a==='resetnew'){try{await api('/api/new-reset',{method:'POST'});await loadDeck(D.id);start(sess.mode,new Set())}catch(err){setSync(err.message)}return}
+  if(a==='again'){Q=shuffle(sess.lastMiss.slice());sess={mode:'wrong',done:0,ok:0,miss:new Map(),reps:new Map()};qi=0;card();return}
+  if(!cur)return;
+  if(b.dataset.o!==undefined){
+    if(cur.answered)return;
+    const i=+b.dataset.o;
+    if(cur.c.a.length>1){cur.sel.has(i)?cur.sel.delete(i):cur.sel.add(i);drawMcq()}else{cur.sel=new Set([i]);answerMcq()}
+    return;
+  }
+  busy=true;
+  try{
+    if(a==='check')answerMcq();
+    else if(a==='flip'){cur.flipped=true;drawCard()}
+    else if(b.dataset.g)await commit(+b.dataset.g);
+  }finally{busy=false}
+});
+document.addEventListener('keydown',e=>{
+  if($('#v-study').hidden||!cur||e.target.matches('input,textarea')||$('#dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(D.type==='mcq'){
+    const n=cur.c.o.length;let i=-1;
+    if(/^[1-9]$/.test(k))i=+k-1;else if(/^[a-f]$/.test(k))i=k.charCodeAt(0)-97;
+    if(!cur.answered){
+      if(i>=0&&i<n){e.preventDefault();$(`[data-o="${i}"]`)?.click()}
+      else if(k==='enter'){e.preventDefault();$('[data-a="check"]')?.click()}
+      return;
+    }
+    if(k==='enter'){e.preventDefault();$(`[data-g="${cur.correct?4:1}"]`)?.click();return}
+    if(['1','2','3','4'].includes(k)){e.preventDefault();const b=$(`[data-g="${[1,3,4,5][+k-1]}"]`);if(b&&!b.disabled)b.click()}
+  }else{
+    if(!cur.flipped&&(k===' '||k==='enter')){e.preventDefault();$('[data-a="flip"]')?.click();return}
+    if(cur.flipped&&['1','2','3','4'].includes(k)){e.preventDefault();$(`[data-g="${[1,3,4,5][+k-1]}"]`)?.click()}
+  }
+});
+
+/* ---------- import ---------- */
+function parseCSV(t){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===','||ch==='\t'){row.push(f);f=''}
+    else if(ch==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+function toCards(text){
+  text=text.trim();let recs;
+  if(text.startsWith('['))recs=JSON.parse(text);
+  else{const r=parseCSV(text);const H=r.shift().map(h=>h.trim().toLowerCase());recs=r.map(x=>Object.fromEntries(H.map((h,i)=>[h,(x[i]||'').trim()])))}
+  recs=recs.map(o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k.toLowerCase(),v])));
+  const isQ=recs.some(r=>r.question||r.q);
+  const cards=recs.map(r=>{
+    if(isQ){
+      const o=[],ex=[];for(const L of 'abcdef'){const v=r['option'+L]??r[L];if(v){o.push(String(v));ex.push(String(r['explain'+L]??r['ex'+L]??''))}}
+      const a=String(r.answer??'').toUpperCase().replace(/[^A-F]/g,'').split('').map(x=>x.charCodeAt(0)-65).filter(i=>i<o.length);
+      return{tag:r.tag||r.topic||'General',q:String(r.question??r.q),o,a,ex,kp:String(r.keypoint??r.explanation??'')};
+    }
+    return{tag:r.tag||r.topic||'General',front:String(r.front??r.term??''),back:String(r.back??r.definition??''),note:String(r.note??r.tip??'')};
+  }).filter(c=>isQ?(c.o.length>=2&&c.a.length):c.front);
+  return{type:isQ?'mcq':'card',cards};
+}
+function openImport(){
+  $('#v-import').innerHTML=`<div class="top"><button data-a="back">← Decks</button></div><h2 style="font-size:30px">Import a deck</h2>
+  <p class="hint">Paste CSV (select cells in Excel or Google Sheets, copy, paste here) or JSON, or choose a file. The first row must be headers. The deck is private to you until you share it.</p>
+  <label for="iname">Deck name</label><input type="text" id="iname" placeholder="e.g. Pharmacology final">
+  <label for="itext">Content</label><textarea id="itext" placeholder="Tag,Question,OptionA,OptionB,OptionC,OptionD,Answer,ExplainA,ExplainB,ExplainC,ExplainD,KeyPoint"></textarea>
+  <div class="row" style="margin-top:10px"><input type="file" id="ifile" accept=".csv,.json,.txt,.tsv"><button class="pri" data-a="go">Import</button></div>
+  <p class="msg" id="imsg"></p>
+  <h3 style="font-size:17px;margin-top:20px">Formats</h3>
+  <p class="hint">Multiple choice: <b>Question, OptionA…OptionF, Answer</b> (letter; several letters like ACD = select all that apply), optional <b>Tag, ExplainA…ExplainF, KeyPoint</b>.<br>Flashcards: <b>Front, Back</b>, optional <b>Tag, Note</b>.</p>
+  <pre>Tag,Front,Back,Note
+Cardiac,Digoxin hold parameter,Apical pulse &lt; 60,Check apical pulse 1 full minute</pre>`;
+  show('import');
+}
+$('#v-import').addEventListener('change',async e=>{if(e.target.id==='ifile'&&e.target.files[0]){$('#itext').value=await e.target.files[0].text();if(!$('#iname').value)$('#iname').value=e.target.files[0].name.replace(/\.\w+$/,'')}});
+$('#v-import').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a==='back'){home();return}
+  if(b.dataset.a!=='go')return;
+  try{
+    const r=toCards($('#itext').value);
+    if(!r.cards.length)throw new Error('No valid rows found. Check the header names.');
+    const name=$('#iname').value.trim()||'Imported deck';
+    const res=await api('/api/import',{method:'POST',body:{name,type:r.type,cards:r.cards}});
+    $('#imsg').textContent=`Imported ${res.count} ${r.type==='mcq'?'questions':'cards'} into "${name}". It's on your home page; share it from the Library.`;
+  }catch(err){$('#imsg').textContent='Import failed: '+err.message}
+});
+
+/* ---------- boot ---------- */
+api('/api/me').then(r=>{me=r.username;NEW_LIMIT=r.newPerDay??50;home()}).catch(()=>showLogin());
+}
+</script>
+</body>
+</html>
