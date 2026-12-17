@@ -154,7 +154,20 @@ public partial class MainPage : ContentPage, IQueryAttributable
         var tap = new TapGestureRecognizer();
         tap.Tapped += OnOptionTapped;
         border.GestureRecognizers.Add(tap);
+
+        // Hover highlight, only before the question is answered (afterwards the colors show right/wrong).
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerEntered += (_, _) => { if (!answered) Highlight(border, true); };
+        pointer.PointerExited += (_, _) => { if (!answered) Highlight(border, false); };
+        border.GestureRecognizers.Add(pointer);
+
         return border;
+    }
+
+    static void Highlight(Border border, bool on)
+    {
+        border.Stroke = on ? Theme("Acc") : Theme("Line");
+        border.BackgroundColor = on ? Theme("Mist") : Theme("Card");
     }
 
     void OnOptionTapped(object? sender, TappedEventArgs e)
@@ -163,6 +176,7 @@ public partial class MainPage : ContentPage, IQueryAttributable
         answered = true;
 
         var clicked = (Border)sender!;
+        Highlight(clicked, false);
         var correct = options[question.CorrectIndex];
         bool isRight = clicked == correct;
 
