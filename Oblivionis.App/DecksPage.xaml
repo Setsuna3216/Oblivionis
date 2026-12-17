@@ -5,6 +5,27 @@
              x:Class="Oblivionis.App.DecksPage"
              BackgroundColor="{AppThemeBinding Light={StaticResource LightBg}, Dark={StaticResource DarkBg}}">
 
+    <ContentPage.Resources>
+        <!-- Deck card: highlights with the accent color when the mouse is over it. -->
+        <Style x:Key="DeckCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="PointerOver">
+                            <VisualState.Setters>
+                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource LightAcc}, Dark={StaticResource DarkAcc}}" />
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource LightMist}, Dark={StaticResource DarkMist}}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
     <Grid RowDefinitions="Auto,1,Auto,*">
 
         <Grid BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}">
@@ -24,20 +45,29 @@
             <Label x:Name="HintLabel" Text="Pick a deck to review." Style="{StaticResource Muted}" />
         </VerticalStackLayout>
 
-        <CollectionView x:Name="DeckList" Grid.Row="3" HorizontalOptions="Center"
-                        SelectionMode="Single" SelectionChanged="OnDeckSelected">
+        <CollectionView x:Name="DeckList" Grid.Row="3" HorizontalOptions="Center" SelectionMode="None">
             <CollectionView.EmptyView>
                 <Label Text="No decks yet. Tap Import to add questions or flashcards from a CSV file."
                        Style="{StaticResource Muted}" Margin="0,8" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:DeckSummary">
-                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{Binding Name}" Style="{StaticResource Body}" FontSize="19" FontAttributes="Bold" />
-                            <Label Text="{Binding Kind}" Style="{StaticResource Muted}" />
-                            <Label Text="{Binding Stats}" Style="{StaticResource Body}" FontSize="15" />
-                        </VerticalStackLayout>
+                    <Border Style="{StaticResource DeckCard}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <!-- Tapping the text area opens the deck; the Delete button has its own handler. -->
+                            <VerticalStackLayout Padding="20,16" Spacing="6" BackgroundColor="Transparent">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDeckTapped" CommandParameter="{Binding .}" />
+                                </VerticalStackLayout.GestureRecognizers>
+                                <Label Text="{Binding Name}" Style="{StaticResource Body}" FontSize="19" FontAttributes="Bold" />
+                                <Label Text="{Binding Kind}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding Stats}" Style="{StaticResource Body}" FontSize="15" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Delete" Style="{StaticResource Secondary}"
+                                    TextColor="{AppThemeBinding Light={StaticResource LightBad}, Dark={StaticResource DarkBad}}"
+                                    VerticalOptions="Center" Margin="0,0,16,0"
+                                    Clicked="OnDeleteClicked" CommandParameter="{Binding .}" />
+                        </Grid>
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

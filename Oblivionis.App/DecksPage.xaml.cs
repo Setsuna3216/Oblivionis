@@ -22,13 +22,17 @@ public partial class DecksPage : ContentPage
         };
     }
 
-    // Runs every time the page shows, so the counts refresh after a study session.
+    // Runs every time the page shows, so the counts refresh after studying or importing.
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         StatusLabel.Text = $"Signed in as {api.Username}";
-        HintLabel.Text = "Loading...";
+        await LoadDecksAsync();
+    }
 
+    async Task LoadDecksAsync()
+    {
+        HintLabel.Text = "Loading...";
         try
         {
             DeckList.ItemsSource = await api.GetDecksAsync();
@@ -40,10 +44,9 @@ public partial class DecksPage : ContentPage
         }
     }
 
-    async void OnDeckSelected(object? sender, SelectionChangedEventArgs e)
+    async void OnDeckTapped(object? sender, TappedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not DeckSummary deck) return;
-        DeckList.SelectedItem = null;
+        if (e.Parameter is not DeckSummary deck) return;
 
         if (deck.Type != "mcq")
         {
@@ -52,6 +55,25 @@ public partial class DecksPage : ContentPage
         }
 
         await Shell.Current.GoToAsync($"study?deck={Uri.EscapeDataString(deck.Id)}&newLeft={deck.NewLeft}");
+    }
+
+    async void OnDeleteClicked(object? sender, EventArgs e)
+    {
+        if ((sender as Button)?.CommandParameter is not DeckSummary deck) return;
+
+        bool confirm = await DisplayAlertAsync("Delete deck",
+            $"Delete \"{deck.Name}\" and all its review progress? This can't be undone.", "Delete", "Cancel");
+        if (!confirm) return;
+
+        try
+        {
+            await api.DeleteDeckAsync(deck.Id);
+            await LoadDecksAsync();
+        }
+        catch (Exception ex)
+        {
+            HintLabel.Text = $"Couldn't delete: {ex.Message}";
+        }
     }
 
     async void OnImportClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("import");

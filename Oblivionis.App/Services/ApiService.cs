@@ -56,6 +56,15 @@ public class ApiService
         return body?.Count ?? cards.Count;
     }
 
+    // Only the owner can delete a deck; the server returns 404 for anyone else.
+    public async Task DeleteDeckAsync(string deckId)
+    {
+        var res = await http.DeleteAsync($"/api/decks/{Uri.EscapeDataString(deckId)}");
+        if (res.StatusCode == System.Net.HttpStatusCode.NotFound)
+            throw new Exception("You can only delete decks you imported.");
+        await EnsureOkAsync(res);
+    }
+
     public async Task ReviewAsync(int cardId, int grade)
     {
         var res = await http.PostAsJsonAsync("/api/review", new { cardId, grade });
