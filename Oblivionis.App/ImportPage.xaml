@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Oblivionis.App.ImportPage"
+             BackgroundColor="{AppThemeBinding Light={StaticResource LightBg}, Dark={StaticResource DarkBg}}">
+
+    <Grid RowDefinitions="Auto,1,*">
+
+        <Grid BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}">
+            <Grid x:Name="HeaderBody" HorizontalOptions="Center" Padding="0,14" ColumnDefinitions="*,Auto">
+                <VerticalStackLayout>
+                    <Label Text="Oblivionis" Style="{StaticResource Brand}" />
+                    <Label Text="Import a deck" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="← Decks" Style="{StaticResource Secondary}" VerticalOptions="Center" Clicked="OnBackClicked" />
+            </Grid>
+        </Grid>
+        <BoxView Grid.Row="1" Color="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
+
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout x:Name="Body" HorizontalOptions="Center" Padding="0,20,0,32" Spacing="16">
+                <Label Text="Import a deck" Style="{StaticResource H1}" />
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="1. Choose a CSV file" Style="{StaticResource FieldLabel}" />
+                        <Button Text="Choose file…" Style="{StaticResource Secondary}" HorizontalOptions="Start" Clicked="OnChooseClicked" />
+                        <Label x:Name="FileLabel" Text="No file selected." Style="{StaticResource Muted}" />
+                        <Label x:Name="PreviewLabel" Style="{StaticResource Body}" IsVisible="False" />
+
+                        <Label Text="2. Name the deck" Style="{StaticResource FieldLabel}" Margin="0,8,0,0" />
+                        <Entry x:Name="NameEntry" Style="{StaticResource Field}" Placeholder="e.g. AZ-900 practice exam 1" />
+
+                        <Button x:Name="ImportButton" Text="Import" Style="{StaticResource Primary}" Margin="0,8,0,0"
+                                IsEnabled="False" Clicked="OnImportClicked" />
+                        <Label x:Name="ErrorLabel" Style="{StaticResource Error}" IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource KeyPoint}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="File format" Style="{StaticResource FieldLabel}" />
+                        <Label Style="{StaticResource Body}" FontSize="14"
+                               Text="The first row must be column names. Comma- or tab-separated." />
+                        <Label Style="{StaticResource Body}" FontSize="14"
+                               Text="Multiple choice: Question, OptionA…OptionF, Answer (a letter, or several like ACD), optional Tag, ExplainA…ExplainF, KeyPoint." />
+                        <Label Style="{StaticResource Body}" FontSize="14"
+                               Text="Flashcards: Front, Back, optional Tag, Note." />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+
+</ContentPage>

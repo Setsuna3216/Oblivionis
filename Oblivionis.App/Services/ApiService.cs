@@ -16,7 +16,7 @@ public class ApiService
         http = new HttpClient(handler)
         {
             BaseAddress = new Uri(baseUrl),
-            Timeout = TimeSpan.FromSeconds(10)
+            Timeout = TimeSpan.FromSeconds(30) // the free Azure tier can take a while to wake up
         };
     }
 
@@ -47,6 +47,15 @@ public class ApiService
         return await http.GetFromJsonAsync<DeckResponse>($"/api/decks/{Uri.EscapeDataString(deckId)}") ?? new();
     }
 
+    // Creates a new deck for the signed-in user; it shows up on their home page. Returns the number of cards.
+    public async Task<int> ImportAsync(string name, string type, List<ImportCard> cards)
+    {
+        var res = await http.PostAsJsonAsync("/api/import", new { name, type, cards });
+        await EnsureOkAsync(res);
+        var body = await res.Content.ReadFromJsonAsync<ImportResponse>();
+        return body?.Count ?? cards.Count;
+    }
+
     public async Task ReviewAsync(int cardId, int grade)
     {
         var res = await http.PostAsJsonAsync("/api/review", new { cardId, grade });
@@ -70,3 +79,4 @@ public class ApiService
 }
 
 public record ApiError(string? Error);
+public record ImportResponse(string Id, int Count);

@@ -8,12 +8,13 @@
     <Grid RowDefinitions="Auto,1,Auto,*">
 
         <Grid BackgroundColor="{AppThemeBinding Light={StaticResource LightCard}, Dark={StaticResource DarkCard}}">
-            <Grid x:Name="HeaderBody" HorizontalOptions="Center" Padding="0,14" ColumnDefinitions="*,Auto">
+            <Grid x:Name="HeaderBody" HorizontalOptions="Center" Padding="0,14" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                 <VerticalStackLayout>
                     <Label Text="Oblivionis" Style="{StaticResource Brand}" />
                     <Label x:Name="StatusLabel" Style="{StaticResource Muted}" />
                 </VerticalStackLayout>
-                <Button Grid.Column="1" Text="Log out" Style="{StaticResource Secondary}" VerticalOptions="Center" Clicked="OnLogoutClicked" />
+                <Button Grid.Column="1" Text="Import" Style="{StaticResource Primary}" VerticalOptions="Center" Clicked="OnImportClicked" />
+                <Button Grid.Column="2" Text="Log out" Style="{StaticResource Secondary}" VerticalOptions="Center" Clicked="OnLogoutClicked" />
             </Grid>
         </Grid>
         <BoxView Grid.Row="1" Color="{AppThemeBinding Light={StaticResource LightLine}, Dark={StaticResource DarkLine}}" />
@@ -26,7 +27,7 @@
         <CollectionView x:Name="DeckList" Grid.Row="3" HorizontalOptions="Center"
                         SelectionMode="Single" SelectionChanged="OnDeckSelected">
             <CollectionView.EmptyView>
-                <Label Text="No decks yet. Import questions or flashcards in the web version, then come back here."
+                <Label Text="No decks yet. Tap Import to add questions or flashcards from a CSV file."
                        Style="{StaticResource Muted}" Margin="0,8" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>

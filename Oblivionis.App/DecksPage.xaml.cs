@@ -54,6 +54,8 @@ public partial class DecksPage : ContentPage
         await Shell.Current.GoToAsync($"study?deck={Uri.EscapeDataString(deck.Id)}&newLeft={deck.NewLeft}");
     }
 
+    async void OnImportClicked(object? sender, EventArgs e) => await Shell.Current.GoToAsync("import");
+
     async void OnLogoutClicked(object? sender, EventArgs e)
     {
         await api.LogoutAsync();

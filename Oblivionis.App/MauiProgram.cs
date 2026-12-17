@@ -23,6 +23,7 @@ public static class MauiProgram
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<MainPage>();
         builder.Services.AddTransient<DecksPage>();
+        builder.Services.AddTransient<ImportPage>();
         return builder.Build();
 	}
 }
